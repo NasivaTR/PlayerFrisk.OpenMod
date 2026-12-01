@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>PlayerFrisk.OpenMod</AssemblyName>
+    <RootNamespace>PlayerFrisk.OpenMod</RootNamespace>
+    <PackageId>PlayerFrisk.OpenMod</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Nasiva</Authors>
+    <Description>Lightweight OpenMod plugin for Unturned that allows authorized players, police, and admins to frisk inventories, send consent requests, alert staff/police, and log item transfers.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>openmod openmod-plugin unturned</PackageTags>
+    <PackageProjectUrl>https://github.com/NasivaTR/PlayerFrisk.OpenMod</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/NasivaTR/PlayerFrisk.OpenMod</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <EmbeddedResource Include="config.yaml" />
+    <EmbeddedResource Include="translations.yaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenMod.Unturned" Version="3.8.10" ExcludeAssets="runtime" />
+    <PackageReference Include="RestoreMonarchy.UnturnedRedist" Version="3.26.3.16" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

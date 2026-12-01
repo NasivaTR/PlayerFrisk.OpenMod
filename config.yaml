@@ -1,0 +1,54 @@
+# General
+silentMode: true
+writeSearchLogs: false
+logTakenItems: true
+logPlacedItems: true
+enableWebhook: false
+webhookUrl: ""
+
+# Alerts
+warnTarget: true
+policeAlerts: true
+staffAlerts: true
+includeLocationInAlerts: true
+
+# Search rules
+crouchSurrenderShortcut: true
+checkCuffs: true
+checkSurrender: true
+reachMeters: 2.5
+searchDelaySeconds: 3
+allowTakeItems: true
+allowPutItems: false
+
+# Search panel
+panelColumns: 8
+panelRows: 40
+inventorySections:
+  - PRIMARY
+  - SECONDARY
+  - SLOTS
+  - SHIRT
+  - PANTS
+  - VEST
+  - BACKPACK
+
+# Item filter
+itemFilterMode: None
+itemFilterIds:
+  - 363
+  - 519
+itemFilterTypes:
+  - GUN
+  - MAGAZINE
+
+# Permissions
+policePermission: playerfrisk.police
+staffPermission: playerfrisk.staff
+itemAccessPermission: playerfrisk.items
+hiddenItemsPermission: playerfrisk.hidden
+
+# Icons
+chatIcon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f50d.png"
+policeIcon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f6e1.png"
+staffIcon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f6e1.png"
