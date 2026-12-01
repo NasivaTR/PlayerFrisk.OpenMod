@@ -9,7 +9,7 @@
     <PackageId>PlayerFrisk.OpenMod</PackageId>
     <Version>1.0.0</Version>
     <Authors>Nasiva</Authors>
-    <Description>Lightweight OpenMod plugin for Unturned that allows authorized players, police, and admins to frisk inventories, send consent requests, alert staff/police, and log item transfers.</Description>
+    <Description>Unturned OpenMod plugin for live player inventory inspection and item management. Supports direct admin frisking (take and place items), consent-based frisk requests (/friskaccept, /friskdeny), police and staff chat alerts, item take/place audit logs, and non-blocking Discord webhook logging. Author: Nasiva | Discord: nasiva</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>openmod openmod-plugin unturned</PackageTags>
     <PackageProjectUrl>https://github.com/NasivaTR/PlayerFrisk.OpenMod</PackageProjectUrl>

@@ -232,6 +232,11 @@ staffIcon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f6e
 
 ---
 
+## Support & Contact
+
+- **Discord:** `nasiva`
+- **Source & Issues:** [GitHub Repository](https://github.com/NasivaTR/PlayerFrisk.OpenMod)
+
 ## License & Disclaimer
 
 - Licensed under the **[MIT License](./LICENSE)**. Provided **"as is"**, without warranty or liability of any kind.
