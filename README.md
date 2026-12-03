@@ -12,7 +12,7 @@
 
 ## Download
 
-- Click **[Releases](https://github.com/NasivaTR/PlayerFrisk.OpenMod/releases/latest)** on GitHub (or open the **[release/](./release)** folder) to download **`PlayerFrisk.OpenMod.dll`** or **`PlayerFrisk.OpenMod-v1.0.0.zip`**.
+- Click **[Releases](https://github.com/NasivaTR/PlayerFrisk.OpenMod/releases/latest)** on GitHub to download **`PlayerFrisk.OpenMod.dll`** or **`PlayerFrisk.OpenMod-v1.0.0.zip`**.
 - Only **`PlayerFrisk.OpenMod.dll`** is needed (OpenMod includes Harmony built-in).
 
 ---
@@ -43,7 +43,7 @@ openmod install PlayerFrisk.OpenMod
 
 ### Option 2: Manual Installation
 
-1. Download **`PlayerFrisk.OpenMod.dll`** from the **[Releases](https://github.com/NasivaTR/PlayerFrisk.OpenMod/releases/latest)** page (or [`release/`](./release)).
+1. Download **`PlayerFrisk.OpenMod.dll`** from the **[Releases](https://github.com/NasivaTR/PlayerFrisk.OpenMod/releases/latest)** page.
 2. Copy **`PlayerFrisk.OpenMod.dll`** into:
    ```text
    U3DS/Servers/<YourServer>/OpenMod/plugins/PlayerFrisk.OpenMod.dll
