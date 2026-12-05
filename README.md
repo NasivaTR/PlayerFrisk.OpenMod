@@ -1,19 +1,19 @@
-# 🔍 PlayerFrisk.OpenMod
+# PlayerFrisk.OpenMod
 
 **Search another player's inventory live: roleplay frisking, consent searches and silent admin checks.**
 
 ![OpenMod](https://img.shields.io/badge/OpenMod-3.8%2B-7c3aed?style=for-the-badge) [![NuGet](https://img.shields.io/nuget/v/PlayerFrisk.OpenMod?style=for-the-badge&color=16a34a)](https://www.nuget.org/packages/PlayerFrisk.OpenMod) [![License](https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge)](https://github.com/NasivaTR/PlayerFrisk.OpenMod/blob/main/LICENSE)
 
-[**⬇️ Download**](https://github.com/NasivaTR/PlayerFrisk.OpenMod/releases/latest) · [RocketMod version](https://github.com/NasivaTR/PlayerFrisk)
+[**Download**](https://github.com/NasivaTR/PlayerFrisk.OpenMod/releases/latest) · [RocketMod version](https://github.com/NasivaTR/PlayerFrisk)
 
-## ✨ Features
+## Features
 
 - `/frisk` cuffed or surrendered players, or crouch + surrender while looking at them.
 - Consent requests with `/frisk <player>`, and silent `/friskadmin` for staff.
 - Item blacklist / whitelist, take and put rules, anti-dupe checks.
 - Police and staff alerts, console logs and optional Discord logging.
 
-## ⚡ Setup
+## Setup
 
 ```text
 openmod install PlayerFrisk.OpenMod
@@ -22,7 +22,7 @@ openmod reload
 
 Settings are created in `OpenMod/plugins/PlayerFrisk.OpenMod/`. Manual install: put the DLL files from [Releases](https://github.com/NasivaTR/PlayerFrisk.OpenMod/releases/latest) into `OpenMod/plugins/`.
 
-## 🎮 Commands
+## Commands
 
 | Command | Permission | What it does |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Permission example:
 - PlayerFrisk.OpenMod:commands.friskadmin
 ```
 
-## ⚙️ Configuration
+## Configuration
 
 `config.yaml`
 
@@ -126,7 +126,7 @@ policeIcon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f6
 staffIcon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f6e1.png"
 ```
 
-## 💬 Translations
+## Translations
 
 `translations.yaml`
 
@@ -168,11 +168,11 @@ commands:
     opened_admin: "<color=#a855f7><b>[PlayerFrisk Admin]</b></color> <color=#e2e8f0>Silently inspecting</color> <color=#38bdf8><b>{Target}</b></color><color=#e2e8f0>'s inventory.</color>"
 ```
 
-## 📌 Good to Know
+## Good to Know
 
 - Full admins count as police, so their own searches do not alert police.
 
-## 🤝 Support & Contact
+## Support & Contact
 
 Discord: `nasiva` · [Report an issue](https://github.com/NasivaTR/PlayerFrisk.OpenMod/issues)
 
