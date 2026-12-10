@@ -1,6 +1,5 @@
 using System;
 using Cysharp.Threading.Tasks;
-using HarmonyLib;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -17,13 +16,10 @@ namespace PlayerFrisk.OpenMod
 {
     public class PlayerFriskPlugin : OpenModUnturnedPlugin
     {
-        private const string HarmonyId = "PlayerFrisk.OpenMod";
-
         private readonly IConfiguration _configuration;
         private readonly ILogger<PlayerFriskPlugin> _logger;
         private readonly IPermissionRegistry _permissionRegistry;
         private readonly IServiceProvider _serviceProvider;
-        private Harmony? _harmony;
         private IDisposable? _configReloadSubscription;
 
         public PlayerFriskPlugin(
@@ -43,8 +39,7 @@ namespace PlayerFrisk.OpenMod
             RegisterConfiguredPermissions();
             _configReloadSubscription = ChangeToken.OnChange(_configuration.GetReloadToken, RegisterConfiguredPermissions);
 
-            _harmony = new Harmony(HarmonyId);
-            _harmony.PatchAll(typeof(FriskStoragePatches).Assembly);
+            // OpenMod applies the plugin's Harmony patches itself; patching here as well would run each patch twice.
             FriskStoragePatches.Attach();
 
             if (_configuration.GetValue("debugMode", false))
@@ -67,7 +62,6 @@ namespace PlayerFrisk.OpenMod
 
             FriskStoragePatches.Detach();
             FriskStoragePatches.Reset();
-            _harmony?.UnpatchAll(HarmonyId);
 
             if (_configuration.GetValue("debugMode", false))
             {
