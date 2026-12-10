@@ -7,7 +7,7 @@
     <AssemblyName>PlayerFrisk.OpenMod</AssemblyName>
     <RootNamespace>PlayerFrisk.OpenMod</RootNamespace>
     <PackageId>PlayerFrisk.OpenMod</PackageId>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <Authors>Nasiva</Authors>
     <Description>Unturned OpenMod plugin for live player inventory inspection and item management. Supports direct admin frisking (take and place items), consent-based frisk requests (/friskaccept, /friskdeny), police and staff chat alerts, item take/place audit logs, and non-blocking Discord webhook logging. Author: Nasiva | Discord: nasiva</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

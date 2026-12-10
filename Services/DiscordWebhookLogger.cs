@@ -27,10 +27,17 @@ namespace PlayerFrisk.OpenMod.Services
 
     internal sealed class DiscordWebhookLogger
     {
-        private const int MaxQueueSize = 128;
+        private const int MaxQueueSize = 1000;
         private const int RequestTimeoutSeconds = 5;
         private const int ConsecutiveFailuresToPause = 2;
         private const int PauseDurationSeconds = 120;
+        private const int MaxFailuresPerEntry = 6;
+        private const int MaxRateLimitsPerEntry = 20;
+        private const int MaxRateLimitWaitMs = 60000;
+
+        // Results of one attempt; a positive number is the wait Discord asked for, in milliseconds.
+        private const int Finished = -1;
+        private const int Failed = 0;
 
         private static readonly HttpClient Http = CreateHttpClient();
 
@@ -82,10 +89,6 @@ namespace PlayerFrisk.OpenMod.Services
                     _lastWebhookUrl = url;
                     _consecutiveFailures = 0;
                     _pausedUntilUtc = DateTime.MinValue;
-                }
-                else if (DateTime.UtcNow < _pausedUntilUtc)
-                {
-                    return;
                 }
 
                 token = _cts.Token;
@@ -140,33 +143,7 @@ namespace PlayerFrisk.OpenMod.Services
                         break;
                     }
 
-                    bool isPaused;
-                    lock (_stateLock)
-                    {
-                        isPaused = DateTime.UtcNow < _pausedUntilUtc;
-                    }
-                    if (isPaused)
-                    {
-                        continue;
-                    }
-
-                    string payload = BuildEmbedJson(entry);
-                    bool delivered = await TrySendWithTimeoutAsync(entry.WebhookUrl, payload, entry.DebugMode, shutdownToken).ConfigureAwait(false);
-                    if (!delivered)
-                    {
-                        bool pausedNow;
-                        lock (_stateLock)
-                        {
-                            pausedNow = DateTime.UtcNow < _pausedUntilUtc;
-                        }
-                        if (pausedNow)
-                        {
-                            while (_queue.TryDequeue(out _))
-                            {
-                            }
-                            break;
-                        }
-                    }
+                    await DeliverAsync(entry, shutdownToken).ConfigureAwait(false);
 
                     if (!_queue.IsEmpty)
                     {
@@ -183,12 +160,7 @@ namespace PlayerFrisk.OpenMod.Services
                 Interlocked.Exchange(ref _workerRunning, 0);
 
                 // Handle items queued right before worker exited
-                bool pausedNow;
-                lock (_stateLock)
-                {
-                    pausedNow = DateTime.UtcNow < _pausedUntilUtc;
-                }
-                if (!shutdownToken.IsCancellationRequested && !pausedNow && !_queue.IsEmpty &&
+                if (!shutdownToken.IsCancellationRequested && !_queue.IsEmpty &&
                     Interlocked.CompareExchange(ref _workerRunning, 1, 0) == 0)
                 {
                     _ = Task.Run(() => ProcessQueueAsync(shutdownToken));
@@ -196,7 +168,56 @@ namespace PlayerFrisk.OpenMod.Services
             }
         }
 
-        private async Task<bool> TrySendWithTimeoutAsync(string url, string payloadJson, bool debugMode, CancellationToken shutdownToken)
+        // The entry stays in hand until Discord has taken it, so a busy or unreachable webhook does not lose it.
+        private async Task DeliverAsync(WebhookLogEntry entry, CancellationToken shutdownToken)
+        {
+            string payload = BuildEmbedJson(entry);
+            int failures = 0;
+            int rateLimits = 0;
+            while (failures < MaxFailuresPerEntry && rateLimits < MaxRateLimitsPerEntry)
+            {
+                await WaitWhilePausedAsync(shutdownToken).ConfigureAwait(false);
+
+                int result = await TrySendWithTimeoutAsync(entry.WebhookUrl, payload, entry.DebugMode, shutdownToken).ConfigureAwait(false);
+                if (result == Finished)
+                {
+                    return;
+                }
+
+                if (result == Failed)
+                {
+                    failures++;
+                    await Task.Delay(1000, shutdownToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    rateLimits++;
+                    await Task.Delay(result, shutdownToken).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private async Task WaitWhilePausedAsync(CancellationToken shutdownToken)
+        {
+            while (true)
+            {
+                TimeSpan left;
+                lock (_stateLock)
+                {
+                    left = _pausedUntilUtc - DateTime.UtcNow;
+                }
+
+                if (left <= TimeSpan.Zero)
+                {
+                    return;
+                }
+
+                // Short steps, so that a changed webhook address takes effect without waiting out the pause.
+                await Task.Delay((int)Math.Min(1000, left.TotalMilliseconds + 1), shutdownToken).ConfigureAwait(false);
+            }
+        }
+
+        private async Task<int> TrySendWithTimeoutAsync(string url, string payloadJson, bool debugMode, CancellationToken shutdownToken)
         {
             using var requestCts = CancellationTokenSource.CreateLinkedTokenSource(shutdownToken);
             requestCts.CancelAfter(TimeSpan.FromSeconds(RequestTimeoutSeconds));
@@ -211,10 +232,17 @@ namespace PlayerFrisk.OpenMod.Services
                     int retryMs = 1500;
                     if (response.Headers.RetryAfter?.Delta is TimeSpan delta)
                     {
-                        retryMs = Math.Min(5000, Math.Max(500, (int)delta.TotalMilliseconds));
+                        retryMs = Math.Min(MaxRateLimitWaitMs, Math.Max(500, (int)delta.TotalMilliseconds));
                     }
-                    await Task.Delay(retryMs, shutdownToken).ConfigureAwait(false);
-                    return true;
+                    return retryMs;
+                }
+
+                int status = (int)response.StatusCode;
+                if (status >= 400 && status < 500)
+                {
+                    // Discord refuses this request itself; sending it again cannot help.
+                    RegisterFailure("HTTP " + status, debugMode);
+                    return Finished;
                 }
 
                 response.EnsureSuccessStatusCode();
@@ -222,7 +250,7 @@ namespace PlayerFrisk.OpenMod.Services
                 {
                     _consecutiveFailures = 0;
                 }
-                return true;
+                return Finished;
             }
             catch (OperationCanceledException) when (shutdownToken.IsCancellationRequested)
             {
@@ -230,25 +258,28 @@ namespace PlayerFrisk.OpenMod.Services
             }
             catch (Exception ex)
             {
-                bool shouldWarn = false;
-                lock (_stateLock)
-                {
-                    _consecutiveFailures++;
-                    if (_consecutiveFailures >= ConsecutiveFailuresToPause)
-                    {
-                        _pausedUntilUtc = DateTime.UtcNow.AddSeconds(PauseDurationSeconds);
-                        _consecutiveFailures = 0;
-                        shouldWarn = debugMode;
-                    }
-                }
+                RegisterFailure(ex is OperationCanceledException ? "Timed out" : ex.GetType().Name, debugMode);
+                return Failed;
+            }
+        }
 
-                if (shouldWarn)
+        private void RegisterFailure(string reason, bool debugMode)
+        {
+            bool shouldWarn = false;
+            lock (_stateLock)
+            {
+                _consecutiveFailures++;
+                if (_consecutiveFailures >= ConsecutiveFailuresToPause)
                 {
-                    string reason = ex is OperationCanceledException ? "Timed out" : ex.GetType().Name;
-                    _logger.LogWarning("Discord webhook unreachable/blocked ({Reason}); pausing delivery for {Seconds}s.", reason, PauseDurationSeconds);
+                    _pausedUntilUtc = DateTime.UtcNow.AddSeconds(PauseDurationSeconds);
+                    _consecutiveFailures = 0;
+                    shouldWarn = debugMode;
                 }
+            }
 
-                return false;
+            if (shouldWarn)
+            {
+                _logger.LogWarning("Discord webhook unreachable/blocked ({Reason}); pausing delivery for {Seconds}s.", reason, PauseDurationSeconds);
             }
         }
 
